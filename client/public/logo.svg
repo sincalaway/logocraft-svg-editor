@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">LogoCraft</title>
+  <defs>
+    <linearGradient id="lc-g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A5B"/>
+      <stop offset="1" stop-color="#EE4E2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#lc-g)"/>
+  <path d="M44 22 L53.5 11.5" fill="none" stroke="#FFF4EC" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="53.5" cy="11.5" r="3.6" fill="#FFF4EC"/>
+  <path d="M44 22 C36 13.5 17 15 16 32 C15.2 46 30 53 44 44" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <rect x="38.5" y="16.5" width="11" height="11" rx="2.5" fill="#1C1A18" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="38.5" y="38.5" width="11" height="11" rx="2.5" fill="#1C1A18" stroke="#FFFFFF" stroke-width="2.5"/>
+</svg>

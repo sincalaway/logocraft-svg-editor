@@ -1,3 +1,14 @@
+<p align="center">
+  <a href="https://logocraft-svg-editor.pages.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./client/public/logo-wordmark-dark.svg" />
+      <img src="./client/public/logo-wordmark.svg" alt="LogoCraft — SVG 标志编辑器" width="300" />
+    </picture>
+  </a>
+</p>
+
+<p align="center"><a href="https://logocraft-svg-editor.pages.dev">在线体验</a> · <a href="./DEPLOYMENT.md">部署指南</a> · <a href="./CHANGELOG.md">更新日志</a></p>
+
 # LogoCraft SVG Editor
 
 [![Continuous Integration](https://github.com/sincalaway/logocraft-svg-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/sincalaway/logocraft-svg-editor/actions/workflows/ci.yml)
@@ -68,9 +79,15 @@ LogoCraft 采用 [MIT License](./LICENSE) 发布。你可以自由使用、修�
 client/src/pages/Home.tsx           # 编辑器状态与画布交互
 client/src/components/              # 参考线、效率工具和交付工具盘
 client/src/index.css                # 精密工作台设计令牌与组件样式
+client/public/logo.svg              # 品牌标志（另有 logo-wordmark*.svg、favicon.svg、og-image.png）
+client/public/_headers              # Cloudflare Pages 缓存与安全响应头
 DEPLOYMENT.md                       # 发布和部署说明
 ```
 
 ## 贡献建议
 
 提交功能前请运行 `pnpm check` 与 `pnpm build`。涉及编辑器交互的改动应同时验证桌面端和窄屏画板可读性，并保持琥珀色仅用于当前选择、精准锚点和主要执行动作。
+
+## 品牌标志
+
+LogoCraft 标志是一枚珊瑚橙圆角方块，内含一条白色贝塞尔曲线构成的 “C”（Craft），两端为矢量编辑中的方形锚点，右上角的控制柄与圆点代表钢笔工具的手柄——直接表达“用路径与锚点打造标志”。主色为珊瑚橙渐变 `#FF8A5B → #EE4E2B`，锚点使用石墨色 `#1C1A18`，与编辑器的石墨工作台和琥珀强调色保持一致。16px 下仍可辨认曲线与锚点。

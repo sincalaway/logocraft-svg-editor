@@ -42,8 +42,11 @@ export default function AssetLibraryLayoutController() {
     };
     preferencesRef.current = readPreferences();
     syncProfile();
-    window.addEventListener("resize", syncProfile);
-    return () => window.removeEventListener("resize", syncProfile);
+    // 用 requestAnimationFrame 合并连续 resize 事件，避免拖动窗口时每帧多次 setState。
+    let frame = 0;
+    const onResize = () => { if (frame) return; frame = window.requestAnimationFrame(() => { frame = 0; syncProfile(); }); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); if (frame) window.cancelAnimationFrame(frame); };
   }, []);
 
   useEffect(() => {

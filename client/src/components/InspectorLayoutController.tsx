@@ -7,7 +7,8 @@ type DeviceProfile = "wide" | "desktop" | "tablet" | "compact";
 type InspectorPreference = { width: number; collapsed?: boolean };
 type InspectorPreferences = Partial<Record<DeviceProfile, InspectorPreference>>;
 
-const profileForWidth = (width: number): DeviceProfile => width >= 1280 ? "wide" : width >= 1024 ? "desktop" : width >= 768 ? "tablet" : "compact";
+// 窄屏（<1024px，含手机）统一使用抽屉式检查器，手机端也能编辑属性与颜色。
+const profileForWidth = (width: number): DeviceProfile => width >= 1280 ? "wide" : width >= 1024 ? "desktop" : "tablet";
 const widthOptions: Record<Exclude<DeviceProfile, "compact">, number[]> = { wide: [280, 306, 344, 372], desktop: [250, 264, 278], tablet: [320, 352, 392, 428] };
 const widthBounds: Record<Exclude<DeviceProfile, "compact">, readonly [number, number]> = { wide: [260, 440], desktop: [236, 320], tablet: [300, 460] };
 const clamp = (value: number, [minimum, maximum]: readonly [number, number]) => Math.min(Math.max(value, minimum), maximum);
@@ -27,14 +28,21 @@ export default function InspectorLayoutController() {
   const preferencesRef = useRef<InspectorPreferences>({});
 
   const widths = useMemo(() => profile === "compact" ? [] : widthOptions[profile], [profile]);
+  const profileRef = useRef<DeviceProfile | null>(null);
   const syncProfile = () => {
-    const nextProfile = profileForWidth(window.innerWidth); const saved = preferencesRef.current[nextProfile]; const nextWidths = nextProfile === "compact" ? [] : widthOptions[nextProfile]; const bounds = nextProfile === "compact" ? null : widthBounds[nextProfile];
+    const nextProfile = profileForWidth(window.innerWidth);
+    // 仅在设备档位变化时重置状态：移动端地址栏伸缩也会触发 resize，此前会意外关闭已打开的抽屉。
+    if (profileRef.current === nextProfile) return;
+    profileRef.current = nextProfile; const saved = preferencesRef.current[nextProfile]; const nextWidths = nextProfile === "compact" ? [] : widthOptions[nextProfile]; const bounds = nextProfile === "compact" ? null : widthBounds[nextProfile];
     setProfile(nextProfile); setPanelWidth(bounds && typeof saved?.width === "number" ? snapWidth(saved.width, bounds) : nextWidths[1] ?? 306); setCollapsed(Boolean(saved?.collapsed)); setDrawerOpen(false); setIsResizing(false);
   };
 
   useEffect(() => {
-    preferencesRef.current = readPreferences(); syncProfile(); window.addEventListener("resize", syncProfile);
-    return () => window.removeEventListener("resize", syncProfile);
+    preferencesRef.current = readPreferences(); syncProfile();
+    let frame = 0;
+    const onResize = () => { if (frame) return; frame = window.requestAnimationFrame(() => { frame = 0; syncProfile(); }); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); if (frame) window.cancelAnimationFrame(frame); };
   }, []);
   useEffect(() => {
     const root = document.documentElement;

@@ -1,0 +1,16 @@
+{
+  "name": "LogoCraft — SVG 标志编辑器",
+  "short_name": "LogoCraft",
+  "description": "浏览器端 SVG 标志编辑器：多画板、色板统计、填充/描边独立改色与批量导出。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#151517",
+  "theme_color": "#151517",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

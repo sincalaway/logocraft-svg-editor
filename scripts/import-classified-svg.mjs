@@ -51,6 +51,10 @@ for (const sourceFile of sourceFiles) {
   let sanitized = sanitizeSvg(original).replace(/^\uFEFF/, "").replace(/^\s*<\?xml[^>]*\?>/i, "").trim();
   if (!/^<svg\b/i.test(sanitized)) { skipped += 1; continue; }
   if (!/<(?:path|rect|circle|ellipse|polygon|polyline|line|text|use)\b/i.test(sanitized)) { skipped += 1; continue; }
+  // 拒绝截断或格式错误的 SVG（例如源文件在 256 KiB 处被截断），避免图库出现无法渲染的条目。
+  try { optimize(sanitized, { plugins: [] }); } catch { skipped += 1; continue; }
+  // 体积较大的素材降低坐标精度（≥100 单位画布上 0.01 精度肉眼无差别），减少图库首屏流量。
+  if (Buffer.byteLength(sanitized) > 150 * 1024) sanitized = optimize(sanitized, { multipass: true, floatPrecision: 2 }).data;
   if (Buffer.byteLength(sanitized) > 1024 * 1024) sanitized = optimize(sanitized, { multipass: true }).data;
   if (Buffer.byteLength(sanitized) > 1024 * 1024) sanitized = optimize(sanitized, { multipass: true, floatPrecision: 0 }).data;
   if (Buffer.byteLength(sanitized) > 1024 * 1024) { skipped += 1; continue; }

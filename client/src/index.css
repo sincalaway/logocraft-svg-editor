@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -36,6 +36,35 @@
   --muted-foreground: #999a9d;
   --border: rgba(255, 255, 255, 0.1);
   --ring: #ff6b35;
+
+  /* LogoCraft 设计令牌：统一品牌色、表面层级、文字、间距、圆角与动效，供组件层复用。 */
+  --lc-accent: #ff6b35;
+  --lc-accent-hover: #ff8153;
+  --lc-accent-soft: rgba(255, 107, 53, 0.12);
+  --lc-accent-ink: #1d1512;
+  --lc-surface-0: #151517;
+  --lc-surface-1: #1d1d20;
+  --lc-surface-2: #252529;
+  --lc-surface-3: #2e2e33;
+  --lc-line: rgba(255, 255, 255, 0.1);
+  --lc-line-strong: rgba(255, 255, 255, 0.18);
+  --lc-text-1: #f7f2e9;
+  --lc-text-2: #cfcac3;
+  --lc-text-3: #9c9a9e;
+  --lc-text-xs: 10px;
+  --lc-text-sm: 11px;
+  --lc-text-md: 12px;
+  --lc-text-lg: 14px;
+  --lc-space-1: 4px;
+  --lc-space-2: 8px;
+  --lc-space-3: 12px;
+  --lc-space-4: 16px;
+  --lc-radius-xs: 3px;
+  --lc-radius-sm: 6px;
+  --lc-radius-md: 10px;
+  --lc-ease: cubic-bezier(.23, 1, .32, 1);
+  --lc-focus: 0 0 0 2px var(--lc-surface-0), 0 0 0 4px var(--lc-accent);
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 
 @layer base {
@@ -47,7 +76,9 @@
   }
   button, input, select { font: inherit; }
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), input { @apply cursor-pointer; }
-  button:focus-visible, input:focus-visible { outline: 2px solid #ff6b35; outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 2px; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; line-break: strict; }
+  ::selection { background: rgba(255,107,53,.35); color: #fff; }
 }
 
 @layer components {
@@ -395,4 +426,52 @@
   @media (max-width: 680px) { .version-content { grid-template-columns: 1fr; } .version-list { max-height: 190px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); } }
   @media (max-width: 767px) { .onboarding-proof { min-height: 180px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.1); } .onboarding-symbol { height: 82px; width: 82px; } .onboarding-orbit { height: 160px; width: 160px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+  /* ===== 优化层（2026-11）：修复装饰元素溢出/遮挡，统一交互状态，改善窄屏与可读性 ===== */
+  /* 品牌位：使用新 logo，去掉在窄屏下逐字竖排换行的 “FILE / LC-03…” 与重复的 ⊙ 装饰。 */
+  .topbar > div:first-child::after, .topbar > div:first-child::before, .brand-plate > div:nth-child(2)::after, .topbar .font-display > span:last-child::after { content: none !important; display: none !important; }
+  .brand-plate > div:first-child.brand-logo { width: 36px !important; height: 36px !important; border: 0 !important; border-radius: 9px !important; background: none !important; box-shadow: 0 6px 16px rgba(238,78,43,.28), 0 0 0 1px rgba(255,255,255,.06) !important; }
+  .brand-plate > div:first-child.brand-logo img { border-radius: 9px; }
+  .brand-plate { padding-right: 1.25rem !important; }
+  .brand-plate::before { opacity: .45; }
+  /* 交互状态：禁用、聚焦、按下。 */
+  .action-button:disabled, .tool-button:disabled, .alignment-tool:disabled { cursor: not-allowed; opacity: .38; transform: none !important; background: transparent !important; }
+  .action-primary:disabled { background: var(--lc-surface-3) !important; color: var(--lc-text-3) !important; box-shadow: none; }
+  .action-button:focus-visible, .tool-button:focus-visible { outline: none; box-shadow: var(--lc-focus); }
+  .action-primary:focus-visible { box-shadow: var(--lc-focus), 0 6px 18px rgba(255,107,53,.25); }
+  .action-button, .tool-button { border-radius: var(--lc-radius-xs); }
+  .action-primary { border-radius: var(--lc-radius-sm); }
+  /* 中文排版：标签不再使用过小字号，CJK 字形使用系统中文字体回退。 */
+  .section-label { font-size: var(--lc-text-xs); }
+  .inspector-field > span:first-child { color: #9b9a9e; font-size: var(--lc-text-xs); font-weight: 800; letter-spacing: .06em; line-height: 1.4; }
+  .inspector-field input:focus, .inspector-field select:focus { border-color: rgba(255,107,53,.65); background: #29292e; }
+  .inspector-field input:disabled, .inspector-field select:disabled { cursor: not-allowed; opacity: .5; }
+  /* 右侧检查器入口：桌面端贴在检查器左缘，不再覆盖“旋转”等输入框。 */
+  @media (min-width: 1024px) {
+    html[data-inspector-collapsed="false"] .inspector-control-rail:not(.inspector-control-rail-tablet) { right: calc(var(--inspector-panel-width, 306px) - 1px); border-right: 0; box-shadow: -8px 12px 22px rgba(0,0,0,.28); }
+  }
+  /* 窄屏（含手机）：检查器以抽屉形式打开，入口固定在右下角并避开安全区。 */
+  @media (max-width: 767px) {
+    .editor-shell > div > aside:last-child { display: none !important; }
+    .inspector-resize-handle { display: none; }
+    html[data-inspector-drawer="true"] .editor-shell > div > aside:last-child { position: fixed; top: 62px; right: 0; bottom: 0; z-index: 76; display: flex !important; width: min(var(--inspector-panel-width, 352px), calc(100vw - 40px)) !important; max-width: calc(100vw - 40px); border-left: 1px solid rgba(255,255,255,.14); box-shadow: -22px 0 48px rgba(0,0,0,.48); }
+    .inspector-control-rail.inspector-control-rail-tablet { display: flex !important; top: auto; right: calc(12px + env(safe-area-inset-right)); bottom: calc(48px + env(safe-area-inset-bottom)); flex-direction: row; transform: none; border-right: 1px solid rgba(255,255,255,.12); border-radius: var(--lc-radius-sm); overflow: hidden; }
+    .inspector-control-rail-tablet .inspector-width-button { display: none; }
+    html[data-inspector-drawer="true"] .inspector-control-rail-tablet { z-index: 78; }
+    .inspector-rail-button { min-height: 44px; min-width: 44px; }
+    .topbar { padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); }
+    .brand-plate { min-width: 0 !important; }
+    .brand-plate > div:nth-child(2)::before { display: none; }
+  }
+  /* 左下角浮动快捷坞（xl 以上）会压住素材栏底部与画布状态栏：为两者留出安全距离。 */
+  @media (min-width: 1280px) {
+    #logocraft-asset-tray > div:nth-child(2) { padding-bottom: 128px; }
+    .editor-shell > div > section > div:last-child { padding-left: 72px !important; }
+  }
+  /* 抽屉模式（<1024px）：侧栏 xl:flex-col 不生效会导致内容横向排布错乱，这里强制纵向排列。 */
+  @media (max-width: 1023px) {
+    html[data-inspector-drawer="true"] .editor-shell > div > aside:last-child { flex-direction: column; }
+  }
+  /* 触屏设备：放大可点区域。 */
+  @media (pointer: coarse) { .tool-button { width: 44px; height: 44px; } .action-button { min-height: 40px; } }
 }
